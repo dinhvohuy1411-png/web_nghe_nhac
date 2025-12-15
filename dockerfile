@@ -1,6 +1,6 @@
 FROM php:8.2-fpm
 
-# Cài thư viện hệ thống cần cho intl + zip
+# Cài system dependencies CHUẨN cho intl + zip
 RUN apt-get update && apt-get install -y \
     libicu-dev \
     libzip-dev \
@@ -8,21 +8,24 @@ RUN apt-get update && apt-get install -y \
     unzip \
     git \
     curl \
-    && docker-php-ext-install intl zip pdo pdo_mysql
+    && docker-php-ext-configure intl \
+    && docker-php-ext-configure zip \
+    && docker-php-ext-install intl zip pdo pdo_mysql \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
-# Copy Composer
+# Copy composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www
 
-# Copy source code
+# Copy source
 COPY . .
 
-# Cài dependency
+# Cài package PHP
 RUN composer install --no-interaction --prefer-dist --optimize-autoloader
 
-# Phân quyền
+# Permission
 RUN chown -R www-data:www-data /var/www
 
-EXPOSE 9000
 CMD ["php-fpm"]
