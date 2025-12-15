@@ -1,0 +1,6 @@
+@echo off
+echo Dang xoa database cu...
+rmdir /s "C:\xampp\mysql\data\music_app"
+echo Dang tao lai database...
+php artisan migrate:fresh --seed
+pause
